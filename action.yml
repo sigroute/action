@@ -1,0 +1,87 @@
+name: SigRoute Notification
+description: Send a notification to a SigRoute topic - a build result, a deploy's progress, a report with its file.
+author: SigRoute
+
+branding:
+  icon: bell
+  color: blue
+
+inputs:
+  api-key:
+    description: >-
+      The API key of the topic to publish to. Keep it in a secret
+      (`secrets.SIGROUTE_KEY`); the key decides where the notification goes.
+    required: true
+  title:
+    description: >-
+      The notification's title: up to 500 characters, shown on one line.
+      Required unless `status` is given, which writes one.
+    required: false
+  summary:
+    description: The text under the title, up to 4000 characters. Keeps its line breaks.
+    required: false
+  severity:
+    description: >-
+      `critical`, `warn`, `info` or `ok`. Left out, it follows `status` when
+      that is given.
+    required: false
+  status:
+    description: >-
+      A job's or a step's result - pass `job.status`. Fills in whichever of
+      `title`, `summary` and `severity` you leave out: `success` is `ok`,
+      `failure` is `critical`, `cancelled` is `warn`, `skipped` is `info`.
+    required: false
+  template:
+    description: >-
+      `text`, `alert`, `approval`, `media`, `stat`, `bar_chart`, `line_chart`,
+      `donut_chart`, `pipeline` or `incident`. Default: `text`, or `media`
+      when `image` is given.
+    required: false
+  body:
+    description: >-
+      Longer text for the notification's detail view, up to 10,000 characters,
+      for the templates that have a `body`. Keeps its line breaks.
+    required: false
+  payload:
+    description: >-
+      The template's own fields, as a JSON object. Required by every template
+      but `text`, `alert` and `incident`.
+    required: false
+  attachment:
+    description: >-
+      One file for subscribers to download: a path in the workspace, which is
+      uploaded, or an `http` / `https` link, which SigRoute fetches.
+    required: false
+  image:
+    description: >-
+      The picture of a `media` notification: a path in the workspace, which is
+      uploaded, or an `http` / `https` link.
+    required: false
+  collapse-key:
+    description: >-
+      1 to 64 bytes. A later notification with the same key updates this one
+      in place instead of adding another.
+    required: false
+  channels:
+    description: >-
+      Where the notification is sent besides the inbox: `push`, `email` or
+      `push, email`. Left out, it is pushed and not emailed.
+    required: false
+  run-link:
+    description: >-
+      Add a "View run" button that opens this workflow run. `false` leaves it
+      out.
+    required: false
+    default: "true"
+  api-url:
+    description: The SigRoute API to publish to.
+    required: false
+    default: https://api.sigroute.com
+
+outputs:
+  publish-id:
+    description: The id of the accepted publish - the one to quote when asking SigRoute about it.
+
+runs:
+  using: node24
+  main: src/main.js
